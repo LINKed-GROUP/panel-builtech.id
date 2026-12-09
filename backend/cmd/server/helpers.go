@@ -1,0 +1,63 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/jmoiron/sqlx"
+
+	"backend/internal/auth"
+	"backend/internal/models"
+	"backend/internal/response"
+)
+
+// normalizeMap converts []byte DB values to strings so fiber.Map JSON-encodes
+// cleanly (MapScan returns []byte for varchar columns).
+func normalizeMap(m map[string]any) map[string]any {
+	for k, v := range m {
+		switch t := v.(type) {
+		case []byte:
+			m[k] = string(t)
+		}
+	}
+	return m
+}
+
+func queryRows(db *sqlx.DB, query string, args ...any) []map[string]any {
+	out := []map[string]any{}
+	rows, err := db.Queryx(query, args...)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		m := map[string]any{}
+		if err := rows.MapScan(m); err == nil {
+			out = append(out, normalizeMap(m))
+		}
+	}
+	return out
+}
+
+func paginate(c *fiber.Ctx) (page, perPage int) {
+	page, _ = strconv.Atoi(c.Query("page", "1"))
+	perPage, _ = strconv.Atoi(c.Query("per_page", "20"))
+	if page < 1 {
+		page = 1
+	}
+	if perPage < 1 || perPage > 100 {
+		perPage = 20
+	}
+	return
+}
+
+func meta(page, perPage, total int) *response.Meta {
+	tp := 0
+	if perPage > 0 {
+		tp = (total + perPage - 1) / perPage
+	}
+	return &response.Meta{Page: page, PerPage: perPage, Total: total, TotalPages: tp}
+}
+
+var _ = auth.MD5Hex
+var _ = models.User{}
