@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Palette source of truth: the EXISTING builtech.id theme, audited from
+  panel_builtech/assets/css/style.css:
+    --navy: #003867   --amber: #ffdf00
+    #1071a5 (main blue)  #32445c (slate)  #122845 (deep navy)
+    #f49f04 (orange)    #191717 (ink)     #ffd700 (gold)
+  Dark is the default; `.light` on <html> swaps surfaces, brand hues stay.
+*/
+@layer base {
+  :root {
+    --navy: #003867;
+    --amber: #ffdf00;
+    --mainblue: #1071a5;
+    --slate: #32445c;
+    --deep: #122845;
+    --orange: #f49f04;
+
+    /* dark (default) */
+    --bg: #0b1620;
+    --surface: #122845;
+    --surface-2: #162f4f;
+    --border: #24405f;
+    --fg: #eef3f8;
+    --muted: #9fb2c6;
+    --accent: var(--amber);
+    --accent-fg: #1a1a1a;
+    --link: #6fb7e0;
+  }
+
+  html.light {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --border: #d7dee6;
+    --fg: #122845;
+    --muted: #5b6b7c;
+    --accent: var(--navy);
+    --accent-fg: #ffffff;
+    --link: var(--mainblue);
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: "DM Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::selection {
+    background: var(--amber);
+    color: #1a1a1a;
+  }
+
+  /* 60fps-friendly focus ring: outline only, no layout shift */
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .surface {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-pill px-5 py-2.5 text-sm font-medium;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-2);
+  }
+
+  .field {
+    @apply w-full rounded-pill px-5 py-3 text-sm outline-none;
+    background: var(--surface-2);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    transition: border-color 160ms ease;
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:focus {
+    border-color: var(--amber);
+  }
+
+  .card {
+    @apply surface rounded-[16px] p-6;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-pill px-3 py-1 text-xs font-medium;
+  }
+
+  .table-row {
+    transition: background-color 140ms ease;
+  }
+  .table-row:hover {
+    background: var(--surface-2);
+  }
+}
+
+@layer utilities {
+  .text-muted {
+    color: var(--muted);
+  }
+  .bg-surface {
+    background-color: var(--surface);
+  }
+  .bg-surface-2 {
+    background-color: var(--surface-2);
+  }
+  .text-fg {
+    color: var(--fg);
+  }
+  .border-app {
+    border-color: var(--border);
+  }
+  .animate-rise {
+    animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
