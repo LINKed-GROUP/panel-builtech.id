@@ -11,6 +11,11 @@ stop() {
     kill "$(cat "$PIDFILE")" 2>/dev/null || true
     rm -f "$PIDFILE"
   fi
+  # npx spawns vite as a child; make sure the listener on our port is gone.
+  local pid
+  pid="$(ss -tlnp 2>/dev/null | awk '/:30013 /{print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1)"
+  [ -n "${pid:-}" ] && kill "$pid" 2>/dev/null || true
+  sleep 1
 }
 
 case "${1:-start}" in
