@@ -1,0 +1,17 @@
+# secrets
+.env
+!.env.example
+
+# go
+/backend/server
+/backend/bin/
+
+# node
+node_modules/
+frontend/dist/
+*.local
+
+# logs / pid
+*.log
+*.pid
+logs/
