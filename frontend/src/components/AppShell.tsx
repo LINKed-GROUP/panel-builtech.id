@@ -123,7 +123,7 @@ export function AppShell() {
             {theme === "dark" ? "Terang" : "Gelap"}
           </button>
         </header>
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-8">
+        <main className="w-full max-w-[1280px] flex-1 px-4 py-6 md:px-8">
           <Outlet />
         </main>
       </div>
