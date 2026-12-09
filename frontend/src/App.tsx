@@ -9,7 +9,6 @@ import { CertificatesPage } from "@/pages/CertificatesPage";
 import { CompaniesPage } from "@/pages/CompaniesPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { EventsPage } from "@/pages/EventsPage";
-import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PackagesPage } from "@/pages/PackagesPage";
@@ -29,7 +28,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<LoginPage />} />
 
             <Route
