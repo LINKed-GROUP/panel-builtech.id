@@ -76,6 +76,7 @@ func main() {
 	registerDashboard(admin, database)
 	registerDashboardOverview(admin, database)
 	registerCompanies(admin, database, cfg, pool)
+	registerCompanyPreview(admin, database, pool)
 	registerPackages(admin, database)
 	registerUsers(admin, database)
 	registerTickets(admin, database, jwtm)
