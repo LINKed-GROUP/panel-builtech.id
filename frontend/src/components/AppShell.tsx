@@ -77,7 +77,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`glass-sidebar sticky top-4 mb-4 ml-4 flex h-[calc(100vh-2rem)] shrink-0 flex-col p-4 ${
+        className={`glass-sidebar sticky top-4 mb-4 ml-4 hidden h-[calc(100vh-2rem)] shrink-0 flex-col p-4 md:flex ${
           collapsed ? "w-[80px]" : "w-[270px]"
         }`}
         aria-label={t("nav.section.main")}
@@ -145,7 +145,7 @@ export function AppShell() {
         >
           <div className="flex items-center gap-3">
             <button
-              className="pill btn-ghost !px-3"
+              className="pill btn-ghost !px-3 hidden md:inline-flex"
               onClick={() => setCollapsed((v) => !v)}
               aria-label={toggleLabel}
               aria-expanded={!collapsed}

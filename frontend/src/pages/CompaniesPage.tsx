@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Eye } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { get, post, put, qs } from "@/lib/api";
@@ -131,6 +131,9 @@ export function CompaniesPage() {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-2">
+                        <Link to={`/admin/companies/${c.id}/preview`} className="pill btn-ghost !py-1.5">
+                          <Eye size={14} aria-hidden /> {t("preview.action")}
+                        </Link>
                         <button className="pill btn-ghost !py-1.5" onClick={() => openEdit(c)}>
                           {t("common.edit")}
                         </button>
