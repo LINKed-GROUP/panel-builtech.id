@@ -5,6 +5,7 @@ import {
   CreditCard,
   FileBadge,
   Globe,
+  Languages,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -19,27 +20,28 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 
 interface NavItem {
   to: string;
-  label: string;
+  key: string;
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/companies", label: "Perusahaan", icon: Building2 },
-  { to: "/admin/users", label: "Pengguna", icon: Users },
-  { to: "/admin/packages", label: "Paket", icon: Package },
-  { to: "/admin/payments", label: "Pembayaran", icon: CreditCard },
-  { to: "/admin/tickets", label: "Tiket", icon: Ticket },
-  { to: "/admin/events", label: "Event", icon: CalendarDays },
-  { to: "/admin/questionnaires", label: "Kuesioner", icon: ClipboardList },
-  { to: "/admin/certificates", label: "Sertifikat", icon: FileBadge },
-  { to: "/admin/announcements", label: "Pengumuman", icon: Megaphone },
-  { to: "/admin/website", label: "Website", icon: Globe },
-  { to: "/admin/account", label: "Akun Saya", icon: UserCog },
+  { to: "/admin", key: "nav.dashboard", icon: LayoutDashboard },
+  { to: "/admin/companies", key: "nav.companies", icon: Building2 },
+  { to: "/admin/users", key: "nav.users", icon: Users },
+  { to: "/admin/packages", key: "nav.packages", icon: Package },
+  { to: "/admin/payments", key: "nav.payments", icon: CreditCard },
+  { to: "/admin/tickets", key: "nav.tickets", icon: Ticket },
+  { to: "/admin/events", key: "nav.events", icon: CalendarDays },
+  { to: "/admin/questionnaires", key: "nav.questionnaires", icon: ClipboardList },
+  { to: "/admin/certificates", key: "nav.certificates", icon: FileBadge },
+  { to: "/admin/announcements", key: "nav.announcements", icon: Megaphone },
+  { to: "/admin/website", key: "nav.website", icon: Globe },
+  { to: "/admin/account", key: "nav.account", icon: UserCog },
 ];
 
 function initials(name: string | null, username: string) {
@@ -54,6 +56,7 @@ function initials(name: string | null, username: string) {
 export function AppShell() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
+  const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
 
   async function onLogout() {
@@ -66,17 +69,17 @@ export function AppShell() {
       <aside
         className="hidden w-64 shrink-0 flex-col border-r p-4 md:flex"
         style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        aria-label="Navigasi utama"
+        aria-label={t("nav.section.main")}
       >
         <div className="mb-6 flex items-center gap-2 px-2 py-1">
           <ShieldCheck className="text-brand-amber" size={22} />
           <div>
-            <p className="text-sm font-bold leading-tight">Panel Builtech</p>
-            <p className="text-[11px] text-muted">Konsol Administrasi</p>
+            <p className="text-sm font-bold leading-tight">{t("app.name")}</p>
+            <p className="text-[11px] text-muted">{t("app.tag")}</p>
           </div>
         </div>
         <nav className="flex-1 space-y-1">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {NAV.map(({ to, key, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -88,7 +91,7 @@ export function AppShell() {
               }
             >
               <Icon size={16} aria-hidden />
-              {label}
+              {t(key)}
             </NavLink>
           ))}
         </nav>
@@ -103,7 +106,7 @@ export function AppShell() {
             </div>
           </div>
           <button className="pill btn-ghost w-full justify-start" onClick={onLogout}>
-            <LogOut size={16} /> Keluar
+            <LogOut size={16} /> {t("common.logout")}
           </button>
         </div>
       </aside>
@@ -115,15 +118,26 @@ export function AppShell() {
         >
           <div className="md:hidden flex items-center gap-2">
             <ShieldCheck className="text-brand-amber" size={20} />
-            <span className="text-sm font-bold">Panel Builtech</span>
+            <span className="text-sm font-bold">{t("app.name")}</span>
           </div>
           <div className="hidden md:block" />
-          <button className="pill btn-ghost" onClick={toggle} aria-label="Ubah tema">
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            {theme === "dark" ? "Terang" : "Gelap"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="pill btn-ghost"
+              onClick={() => setLang(lang === "en" ? "id" : "en")}
+              aria-label={t("common.language")}
+              title={t("common.language")}
+            >
+              <Languages size={16} />
+              {lang === "en" ? "EN" : "ID"}
+            </button>
+            <button className="pill btn-ghost" onClick={toggle} aria-label={t("common.theme")}>
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === "dark" ? t("common.light") : t("common.dark")}
+            </button>
+          </div>
         </header>
-        <main className="w-full max-w-[1280px] flex-1 px-4 py-6 md:px-8">
+        <main className="w-full flex-1 px-4 py-6 md:px-8">
           <Outlet />
         </main>
       </div>

@@ -28,6 +28,7 @@ func main() {
 	defer database.Close()
 
 	jwtm := auth.NewManager(cfg.JWTSecret, cfg.JWTAccessTTLSeconds)
+	pool := db.NewPool(cfg, database)
 
 	// repository helpers
 	getUserByID := func(id int) (*models.User, error) {
@@ -73,7 +74,7 @@ func main() {
 	// All admin routes require auth + role superadmin/finance/support.
 	admin := app.Group("/api/v1/admin", middleware.JWTAuth(getUserByID, jwtm), middleware.RequireRoles("it_head", "finance", "superadmin", "support"))
 	registerDashboard(admin, database)
-	registerCompanies(admin, database)
+	registerCompanies(admin, database, cfg, pool)
 	registerPackages(admin, database)
 	registerUsers(admin, database)
 	registerTickets(admin, database, jwtm)

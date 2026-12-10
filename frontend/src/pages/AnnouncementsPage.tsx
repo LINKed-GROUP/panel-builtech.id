@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { del, get, post } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
 
 interface Announcement {
@@ -14,6 +15,7 @@ interface Announcement {
 
 export function AnnouncementsPage() {
   const qc = useQueryClient();
+  const { t, lang } = useI18n();
   const [form, setForm] = useState({ title: "", type: "public", content: "" });
 
   const list = useQuery({ queryKey: ["announcements"], queryFn: () => get<Announcement[]>("/admin/announcements") });
@@ -36,8 +38,8 @@ export function AnnouncementsPage() {
   return (
     <section>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Pengumuman</h1>
-        <p className="mt-1 text-sm text-muted">Informasi yang tampil untuk tenant di dashboard mereka.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("announcements.title")}</h1>
+        <p className="mt-1 text-sm text-muted">{t("announcements.subtitle")}</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -47,7 +49,7 @@ export function AnnouncementsPage() {
           {!list.isLoading && !list.error && (
             <>
               {rows.length === 0 ? (
-                <EmptyState title="Belum ada pengumuman" />
+                <EmptyState title={t("common.empty")} />
               ) : (
                 <ul className="divide-y" style={{ borderColor: "var(--border)" }}>
                   {rows.map((a) => (
@@ -59,11 +61,11 @@ export function AnnouncementsPage() {
                         </div>
                         <p className="line-clamp-2 text-sm text-muted">{a.content ?? ""}</p>
                         <p className="mt-1 text-[11px] text-muted">
-                          {a.name ?? "sistem"} · {a.created_at ? new Date(a.created_at).toLocaleString("id-ID") : ""}
+                          {a.name ?? "sistem"} · {a.created_at ? new Date(a.created_at).toLocaleString(lang === "id" ? "id-ID" : "en-GB") : ""}
                         </p>
                       </div>
                       <button className="pill btn-ghost !py-1.5" onClick={() => remove.mutate(a.id)}>
-                        Hapus
+                        {t("common.delete")}
                       </button>
                     </li>
                   ))}
@@ -80,28 +82,28 @@ export function AnnouncementsPage() {
             create.mutate();
           }}
         >
-          <h2 className="text-sm font-semibold">Pengumuman baru</h2>
+          <h2 className="text-sm font-semibold">{t("announcements.new")}</h2>
           {create.error && <ErrorState message={(create.error as Error).message} />}
           <input
             className="field"
-            placeholder="Judul"
+            placeholder={t("announcements.fieldTitle")}
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
             required
           />
           <select className="field" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
-            <option value="public">Publik</option>
-            <option value="private">Privat</option>
+            <option value="public">{t("announcements.public")}</option>
+            <option value="private">{t("announcements.private")}</option>
           </select>
           <textarea
             className="field min-h-28 rounded-[16px]"
-            placeholder="Isi pengumuman…"
+            placeholder={t("announcements.fieldContent")}
             value={form.content}
             onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
             required
           />
           <button className="pill btn-primary w-full justify-center" disabled={create.isPending}>
-            {create.isPending ? "Mengirim…" : "Terbitkan"}
+            {create.isPending ? t("companyForm.submitting") : t("announcements.new")}
           </button>
         </form>
       </div>

@@ -1,15 +1,52 @@
 package main
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
 
+	"backend/internal/auth"
+	"backend/internal/config"
+	"backend/internal/db"
 	"backend/internal/models"
 	"backend/internal/response"
 )
+
+var databaseNamePattern = regexp.MustCompile(`^[A-Za-z0-9_]{1,64}$`)
+
+// seedTenantDatabase replays the legacy template schema into a freshly created
+// tenant database, exactly like crud_kap.php did with template_db.sql.
+func seedTenantDatabase(pool *db.Pool, dbName string) error {
+	tenant, err := pool.Get(dbName)
+	if err != nil {
+		return err
+	}
+	for _, q := range strings.Split(config.TemplateDB(), ";") {
+		q = strings.TrimSpace(q)
+		if q == "" || strings.HasPrefix(q, "--") || strings.HasPrefix(q, "/*") {
+			continue
+		}
+		if _, err := tenant.Exec(q); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// toFloat accepts the JSON number or numeric string the legacy qty[] inputs sent.
+func toFloat(v any) float64 {
+	switch t := v.(type) {
+	case float64:
+		return t
+	case string:
+		f, _ := strconv.ParseFloat(strings.TrimSpace(strings.ReplaceAll(t, ",", ".")), 64)
+		return f
+	}
+	return 0
+}
 
 const companySelect = `SELECT a.*, b.name AS packageName, b.max_ap, b.max_auditor, b.max_storage,
 	(SELECT SUM(qty) FROM dm_CompanyDetail WHERE id_company=a.id AND id_additional=1) AS addAuditor,
@@ -18,7 +55,107 @@ const companySelect = `SELECT a.*, b.name AS packageName, b.max_ap, b.max_audito
 	(SELECT SUM(qty) FROM dm_CompanyDetail WHERE id_company=a.id AND id_additional=4) AS addSupport
 	FROM dm_Company a LEFT JOIN dm_package b ON a.package=b.id`
 
-func registerCompanies(r fiber.Router, db *sqlx.DB) {
+func registerCompanies(r fiber.Router, db *sqlx.DB, cfg *config.Config, pool *db.Pool) {
+	// CREATE - mirrors add_kaplist.php + crud_kap.php?status=add.
+	// Provisions a tenant database from the embedded legacy template, then
+	// writes dm_Company, its add-on details and the direksi account.
+	r.Post("/companies", func(c *fiber.Ctx) error {
+		var body struct {
+			CompanyName  string `json:"company_name"`
+			Package      string `json:"package"`
+			Database     string `json:"database"`
+			DireksiName  string `json:"direksi_name"`
+			RealUsername string `json:"real_username"`
+			RealPassword string `json:"real_password"`
+			Additional   []int  `json:"additional"`
+			Qty          []any  `json:"qty"`
+		}
+		if err := c.BodyParser(&body); err != nil {
+			return response.BadRequest(c, "Format permintaan tidak valid.")
+		}
+		body.CompanyName = strings.TrimSpace(body.CompanyName)
+		body.Database = strings.TrimSpace(body.Database)
+		body.RealUsername = strings.TrimSpace(body.RealUsername)
+		if body.CompanyName == "" || body.Package == "" || body.Database == "" ||
+			body.DireksiName == "" || body.RealUsername == "" || body.RealPassword == "" {
+			return response.BadRequest(c, "Semua kolom wajib diisi.")
+		}
+		if !databaseNamePattern.MatchString(body.Database) {
+			return response.BadRequest(c, "Nama database hanya boleh huruf, angka, dan underscore.")
+		}
+
+		var dupUser int
+		_ = db.Get(&dupUser, "SELECT COUNT(*) FROM users WHERE username=?", body.RealUsername)
+		if dupUser > 0 {
+			return response.Conflict(c, "Username '"+body.RealUsername+"' sudah digunakan.")
+		}
+		var dupDB int
+		_ = db.Get(&dupDB, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?", body.Database)
+		if dupDB > 0 {
+			return response.Conflict(c, "Database '"+body.Database+"' sudah ada.")
+		}
+
+		// Server-level handle (no default DB) to CREATE DATABASE, as in legacy.
+		if _, err := db.Exec("CREATE DATABASE `" + body.Database + "`"); err != nil {
+			return response.ServerError(c, err)
+		}
+		if err := seedTenantDatabase(pool, body.Database); err != nil {
+			_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+			pool.Forget(body.Database)
+			return response.ServerError(c, err)
+		}
+
+		tx, err := db.Beginx()
+		if err != nil {
+			_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+			pool.Forget(body.Database)
+			return response.ServerError(c, err)
+		}
+		defer tx.Rollback()
+
+		res, err := tx.Exec("INSERT INTO dm_Company (company_name, package, db_name, status, created_at) VALUES (?,?,?,1,NOW())",
+			body.CompanyName, body.Package, body.Database)
+		if err != nil {
+			_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+			pool.Forget(body.Database)
+			return response.ServerError(c, err)
+		}
+		companyID, _ := res.LastInsertId()
+
+		for i, addID := range body.Additional {
+			if addID == 0 {
+				continue
+			}
+			qty := 0.0
+			if i < len(body.Qty) {
+				qty = toFloat(body.Qty[i])
+			}
+			if _, err := tx.Exec("INSERT INTO dm_CompanyDetail (id_company, id_additional, qty, status, created_at) VALUES (?,?,?,1,NOW())",
+				companyID, addID, qty); err != nil {
+				_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+				pool.Forget(body.Database)
+				return response.ServerError(c, err)
+			}
+		}
+
+		if _, err := tx.Exec("INSERT INTO users (username, password, name, position, level, direktur, id_company, status, created_at) VALUES (?,?,?,?,?,?,?,1,NOW())",
+			body.RealUsername, auth.SHA256Hex(body.RealPassword), body.DireksiName, "Direksi", "direksi", 1, companyID); err != nil {
+			_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+			pool.Forget(body.Database)
+			return response.ServerError(c, err)
+		}
+
+		if err := tx.Commit(); err != nil {
+			_, _ = db.Exec("DROP DATABASE IF EXISTS `" + body.Database + "`")
+			pool.Forget(body.Database)
+			return response.ServerError(c, err)
+		}
+		audit(db, c, "company.create", "dm_Company", strconvI(companyID), nil, fiber.Map{
+			"company_name": body.CompanyName, "package": body.Package, "database": body.Database, "username": body.RealUsername,
+		})
+		return response.Created(c, "Perusahaan berhasil ditambahkan.", fiber.Map{"id": companyID})
+	})
+
 	// LIST - mirrors get_AllCompany()
 	r.Get("/companies", func(c *fiber.Ctx) error {
 		page, perPage := paginate(c)

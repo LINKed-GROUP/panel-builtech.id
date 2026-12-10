@@ -26,6 +26,14 @@ export function ErrorState({ message }: { message: string }) {
   );
 }
 
+export function SuccessState({ message }: { message: string }) {
+  return (
+    <div className="rounded-[12px] border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm" role="status">
+      {message}
+    </div>
+  );
+}
+
 export function Badge({ tone, children }: { tone: "ok" | "warn" | "bad" | "info"; children: React.ReactNode }) {
   const map = {
     ok: "bg-emerald-500/15 text-emerald-400",

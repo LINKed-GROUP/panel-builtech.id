@@ -1,10 +1,18 @@
 package config
 
 import (
+	_ "embed"
 	"fmt"
 	"os"
 	"strings"
 )
+
+// templateDB is the legacy tenant schema (panel_builtech/assets/upload/
+// template_db/template_db.sql), embedded so the add-company flow can create a
+// new tenant database exactly like the PHP original.
+//
+//go:embed template_db.sql
+var templateDB string
 
 // Configuration loaded from .env. Legacy source: panel_builtech/mainconfig.php
 // hardcoded DB (host=localhost, user=root, name=db_cpKonstruksi). .env holds
@@ -94,6 +102,13 @@ func isLocalHost(host string) bool {
 
 func (c *Config) SanitizeDSN() string {
 	// Return DSN with password redacted for logging only.
+	return c.redactedDSN()
+}
+
+// TemplateDB returns the embedded legacy tenant schema.
+func TemplateDB() string { return templateDB }
+
+func (c *Config) redactedDSN() string {
 	parts := strings.SplitN(c.DSN, ":", 2)
 	if len(parts) != 2 {
 		return c.DSN

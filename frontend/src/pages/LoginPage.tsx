@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { ErrorState } from "@/components/Feedback";
 
 /*
@@ -11,6 +12,7 @@ import { ErrorState } from "@/components/Feedback";
 */
 export function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +27,7 @@ export function LoginPage() {
       await login(username.trim(), password);
       navigate("/admin", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal masuk.");
+      setError(err instanceof Error ? err.message : t("login.failed"));
     } finally {
       setBusy(false);
     }
@@ -37,7 +39,7 @@ export function LoginPage() {
         <div className="w-full max-w-[400px]">
           <div className="mb-8 text-center">
             <img src="/img/Logo.png" alt="Builtech" className="mx-auto mb-6 h-[60px] w-auto" />
-            <h1 className="text-2xl font-bold text-[#373737]">Welcome Back</h1>
+            <h1 className="text-2xl font-bold text-[#373737]">{t("login.title")}</h1>
           </div>
 
           <form onSubmit={onSubmit} role="form">
@@ -48,11 +50,11 @@ export function LoginPage() {
             )}
 
             <div className="login-group">
-              <label htmlFor="username">Username</label>
+              <label htmlFor="username">{t("login.username")}</label>
               <input
                 id="username"
                 className="login-input"
-                placeholder="Username"
+                placeholder={t("login.username")}
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -61,12 +63,12 @@ export function LoginPage() {
             </div>
 
             <div className="login-group">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{t("login.password")}</label>
               <input
                 id="password"
                 type="password"
                 className="login-input"
-                placeholder="Password"
+                placeholder={t("login.password")}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -75,7 +77,7 @@ export function LoginPage() {
             </div>
 
             <button type="submit" className="login-btn" disabled={busy}>
-              {busy ? "Memproses…" : "Login"}
+              {busy ? t("login.busy") : t("login.submit")}
             </button>
           </form>
         </div>

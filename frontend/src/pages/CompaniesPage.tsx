@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { get, post, put, qs } from "@/lib/api";
 import type { PageMeta } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
@@ -36,6 +39,7 @@ interface CompanyDetailRow {
 
 export function CompaniesPage() {
   const qc = useQueryClient();
+  const { t } = useI18n();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Company | null>(null);
@@ -82,11 +86,16 @@ export function CompaniesPage() {
     <section>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Perusahaan</h1>
-          <p className="mt-1 text-sm text-muted">Tenant konstruksi, paket langganan, dan kuota.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("companies.title")}</h1>
+          <p className="mt-1 text-sm text-muted">{t("companies.subtitle")}</p>
         </div>
-        <div className="w-full max-w-xs">
-          <SearchBar value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Cari perusahaan…" />
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <div className="min-w-[200px] flex-1">
+            <SearchBar value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder={t("companies.search")} />
+          </div>
+          <Link to="/admin/companies/new" className="pill btn-primary shrink-0">
+            <Plus size={16} /> {t("companies.add")}
+          </Link>
         </div>
       </header>
 
@@ -99,11 +108,11 @@ export function CompaniesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs uppercase tracking-wide text-muted" style={{ borderColor: "var(--border)" }}>
-                  <th className="px-5 py-3 font-medium">Perusahaan</th>
-                  <th className="px-5 py-3 font-medium">Paket</th>
-                  <th className="px-5 py-3 font-medium">Domain</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium text-right">Aksi</th>
+                  <th className="px-5 py-3 font-medium">{t("companies.name")}</th>
+                  <th className="px-5 py-3 font-medium">{t("companies.package")}</th>
+                  <th className="px-5 py-3 font-medium">{t("companies.domain")}</th>
+                  <th className="px-5 py-3 font-medium">{t("common.status")}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,23 +122,23 @@ export function CompaniesPage() {
                       <button className="text-left font-medium hover:underline" onClick={() => setSelected(c)}>
                         {c.company_name}
                       </button>
-                      <p className="text-xs text-muted">{c.db_name ?? "tanpa database"}</p>
+                      <p className="text-xs text-muted">{c.db_name ?? t("companies.noDb")}</p>
                     </td>
                     <td className="px-5 py-3">{c.package_name ?? <span className="text-muted">—</span>}</td>
                     <td className="px-5 py-3 text-muted">{c.domain_name ?? "—"}</td>
                     <td className="px-5 py-3">
-                      {c.status === 1 ? <Badge tone="ok">Aktif</Badge> : <Badge tone="bad">Nonaktif</Badge>}
+                      {c.status === 1 ? <Badge tone="ok">{t("common.active")}</Badge> : <Badge tone="bad">{t("common.inactive")}</Badge>}
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-2">
                         <button className="pill btn-ghost !py-1.5" onClick={() => openEdit(c)}>
-                          Ubah
+                          {t("common.edit")}
                         </button>
                         <button
                           className={`pill !py-1.5 ${c.status === 1 ? "btn-ghost" : "btn-primary"}`}
                           onClick={() => statusMut.mutate({ id: c.id, status: c.status === 1 ? 0 : 1 })}
                         >
-                          {c.status === 1 ? "Nonaktifkan" : "Aktifkan"}
+                          {c.status === 1 ? t("companies.deactivate") : t("companies.activate")}
                         </button>
                       </div>
                     </td>
@@ -151,15 +160,15 @@ export function CompaniesPage() {
         {detail.data && (
           <div className="space-y-4">
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div><dt className="text-xs text-muted">Paket</dt><dd className="font-medium">{detail.data.data.company.package_name ?? "—"}</dd></div>
-              <div><dt className="text-xs text-muted">Maks. AP</dt><dd className="font-medium">{detail.data.data.company.max_ap ?? "—"}</dd></div>
-              <div><dt className="text-xs text-muted">Domain</dt><dd className="font-medium">{detail.data.data.company.domain_name ?? "—"}</dd></div>
-              <div><dt className="text-xs text-muted">IP Publik</dt><dd className="font-medium">{detail.data.data.company.ip_public ?? "—"}</dd></div>
+              <div><dt className="text-xs text-muted">{t("companies.detail")}</dt><dd className="font-medium">{detail.data.data.company.package_name ?? "—"}</dd></div>
+              <div><dt className="text-xs text-muted">{t("companies.maxAp")}</dt><dd className="font-medium">{detail.data.data.company.max_ap ?? "—"}</dd></div>
+              <div><dt className="text-xs text-muted">{t("companies.domain")}</dt><dd className="font-medium">{detail.data.data.company.domain_name ?? "—"}</dd></div>
+              <div><dt className="text-xs text-muted">{t("companies.ipPublic")}</dt><dd className="font-medium">{detail.data.data.company.ip_public ?? "—"}</dd></div>
             </dl>
             <div>
-              <h3 className="mb-2 text-sm font-semibold">Add-on &amp; kuota</h3>
+              <h3 className="mb-2 text-sm font-semibold">{t("companies.addons")}</h3>
               {detail.data.data.details.length === 0 ? (
-                <p className="text-sm text-muted">Tidak ada add-on.</p>
+                <p className="text-sm text-muted">{t("companies.noAddons")}</p>
               ) : (
                 <ul className="divide-y" style={{ borderColor: "var(--border)" }}>
                   {detail.data.data.details.map((row) => (
@@ -178,12 +187,12 @@ export function CompaniesPage() {
       {/* Edit modal */}
       <Modal
         open={edit !== null}
-        title="Ubah perusahaan"
+        title={t("companies.editTitle")}
         onClose={() => setEdit(null)}
         footer={
           <>
             <button className="pill btn-ghost" onClick={() => setEdit(null)}>
-              Batal
+              {t("common.cancel")}
             </button>
             <button
               className="pill btn-primary"
@@ -200,7 +209,7 @@ export function CompaniesPage() {
                 })
               }
             >
-              {editMut.isPending ? "Menyimpan…" : "Simpan"}
+              {editMut.isPending ? t("common.saving") : t("common.save")}
             </button>
           </>
         }

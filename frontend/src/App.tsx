@@ -3,10 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/lib/auth";
+import { I18nProvider } from "@/lib/i18n";
 import { AccountPage } from "@/pages/AccountPage";
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
 import { CertificatesPage } from "@/pages/CertificatesPage";
 import { CompaniesPage } from "@/pages/CompaniesPage";
+import { CompanyFormPage } from "@/pages/CompanyFormPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { EventsPage } from "@/pages/EventsPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -25,7 +27,8 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <I18nProvider>
+        <AuthProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
@@ -41,6 +44,7 @@ export function App() {
             >
               <Route index element={<DashboardPage />} />
               <Route path="companies" element={<CompaniesPage />} />
+              <Route path="companies/new" element={<CompanyFormPage />} />
               <Route path="users" element={<UsersPage />} />
               <Route path="packages" element={<PackagesPage />} />
               <Route path="payments" element={<PaymentsPage />} />
@@ -58,6 +62,7 @@ export function App() {
           </Routes>
         </BrowserRouter>
       </AuthProvider>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }
