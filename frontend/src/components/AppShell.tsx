@@ -5,6 +5,7 @@ import {
   Languages,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Megaphone,
   Moon,
   Package,
@@ -33,6 +34,7 @@ const NAV: NavItem[] = [
   { to: "/admin/packages", key: "nav.packages", icon: Package },
   { to: "/admin/payments", key: "nav.payments", icon: CreditCard },
   { to: "/admin/tickets", key: "nav.tickets", icon: Ticket },
+  { to: "/admin/monitoring", key: "nav.monitoring", icon: MapPin },
   { to: "/admin/events", key: "nav.events", icon: CalendarDays },
   // Hidden for now: Kuisioner, Sertifikat, Website (routes kept, menu removed).
   { to: "/admin/announcements", key: "nav.announcements", icon: Megaphone },

@@ -12,6 +12,7 @@ import { CompanyFormPage } from "@/pages/CompanyFormPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { EventsPage } from "@/pages/EventsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MonitoringPage } from "@/pages/MonitoringPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PackagesPage } from "@/pages/PackagesPage";
 import { PaymentsPage } from "@/pages/PaymentsPage";
@@ -49,6 +50,7 @@ export function App() {
               <Route path="packages" element={<PackagesPage />} />
               <Route path="payments" element={<PaymentsPage />} />
               <Route path="tickets" element={<TicketsPage />} />
+              <Route path="monitoring" element={<MonitoringPage />} />
               <Route path="events" element={<EventsPage />} />
               <Route path="questionnaires" element={<QuestionnairesPage />} />
               <Route path="certificates" element={<CertificatesPage />} />

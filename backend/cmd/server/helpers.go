@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
@@ -61,3 +63,32 @@ func meta(page, perPage, total int) *response.Meta {
 
 var _ = auth.MD5Hex
 var _ = models.User{}
+
+// sessionCoords reads the legacy `session` row: longtitude holds the latitude
+// and altitude holds the longitude (geo columns are stored as text). Returns
+// ok=false when either value is missing or outside valid ranges.
+func sessionCoords(latRaw, lngRaw any) (lat, lng float64, ok bool) {
+	lat, errLat := strconv.ParseFloat(strings.TrimSpace(strVal2(latRaw)), 64)
+	lng, errLng := strconv.ParseFloat(strings.TrimSpace(strVal2(lngRaw)), 64)
+	if errLat != nil || errLng != nil {
+		return 0, 0, false
+	}
+	if lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat == 0 && lng == 0) {
+		return 0, 0, false
+	}
+	return lat, lng, true
+}
+
+// strVal2 renders a scanned DB value (string, []byte or nil) as a string.
+func strVal2(v any) string {
+	switch t := v.(type) {
+	case nil:
+		return ""
+	case []byte:
+		return string(t)
+	case string:
+		return t
+	default:
+		return fmt.Sprint(t)
+	}
+}

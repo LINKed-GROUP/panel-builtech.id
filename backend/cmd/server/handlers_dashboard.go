@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strings"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
 
@@ -82,5 +84,73 @@ func registerDashboard(r fiber.Router, db *sqlx.DB) {
 		}
 
 		return response.OK(c, "OK", fiber.Map{"companies": companies, "users": users, "tickets": tickets})
+	})
+
+	// ---- Client monitoring: who is active, where they are ----
+	// Source: the legacy `session` table (id_user, longtitude, altitude, ip,
+	// created_at) joined to users and dm_Company. It is written by the tenant
+	// apps, not by this panel, so it is read-only here.
+	r.Get("/monitoring/sessions", func(c *fiber.Ctx) error {
+		clientID := strings.TrimSpace(c.Query("client"))
+		period := c.Query("range", "all")
+
+		where := []string{"1=1"}
+		args := []any{}
+		switch period {
+		case "day":
+			where = append(where, "s.created_at >= CURDATE()")
+		case "week":
+			where = append(where, "s.created_at >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)")
+		case "month":
+			where = append(where, "s.created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')")
+		case "year":
+			where = append(where, "s.created_at >= MAKEDATE(YEAR(CURDATE()), 1)")
+		}
+		if clientID != "" {
+			where = append(where, "u.id_company = ?")
+			args = append(args, clientID)
+		}
+		cond := " WHERE " + strings.Join(where, " AND ")
+
+		var total int
+		_ = db.Get(&total, "SELECT COUNT(*) FROM session s LEFT JOIN users u ON s.id_user=u.id"+cond, args...)
+
+		rows := queryRows(db, `SELECT s.id, s.id_user, s.longtitude, s.altitude, s.ip, s.created_at,
+			u.username, u.name AS user_name, u.level, k.company_name
+			FROM session s
+			LEFT JOIN users u ON s.id_user=u.id
+			LEFT JOIN dm_Company k ON u.id_company=k.id`+cond+`
+			ORDER BY s.created_at DESC, s.id DESC LIMIT 500`, args...)
+
+		activeUsers := []fiber.Map{}
+		markers := []fiber.Map{}
+		seenUser := map[string]bool{}
+		for _, row := range rows {
+			lat, lng, ok := sessionCoords(row["longtitude"], row["altitude"])
+			if ok {
+				markers = append(markers, fiber.Map{
+					"id": row["id"], "user": row["user_name"], "username": row["username"],
+					"company": row["company_name"], "ip": row["ip"], "lat": lat, "lng": lng,
+					"created_at": row["created_at"],
+				})
+			}
+			key := strVal2(row["id_user"])
+			if key == "" || seenUser[key] {
+				continue
+			}
+			seenUser[key] = true
+			activeUsers = append(activeUsers, fiber.Map{
+				"id_user": row["id_user"], "username": row["username"], "name": row["user_name"],
+				"level": row["level"], "company": row["company_name"], "ip": row["ip"],
+				"last_seen": row["created_at"], "lat": lat, "lng": lng,
+			})
+		}
+
+		return response.OK(c, "OK", fiber.Map{
+			"active_users":   activeUsers,
+			"markers":        markers,
+			"total_sessions": total,
+			"period":         period,
+		})
 	})
 }
