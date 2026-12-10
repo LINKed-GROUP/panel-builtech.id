@@ -39,7 +39,7 @@ function Stat({
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-muted">{label}</span>
         <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-2">
-          <Icon size={16} className="text-brand-amber" aria-hidden />
+          <Icon size={16} className="text-accent" aria-hidden />
         </span>
       </div>
       <p className="text-3xl font-bold tabular-nums">{value}</p>
@@ -90,7 +90,7 @@ export function DashboardPage() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Megaphone size={16} className="text-brand-amber" aria-hidden />
+              <Megaphone size={16} className="text-accent" aria-hidden />
               {t("dashboard.announcements")}
             </h2>
             <p className="mt-1 text-xs text-muted">{t("dashboard.announcementsHint")}</p>

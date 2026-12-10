@@ -67,7 +67,7 @@ export function AppShell() {
         aria-label={t("nav.section.main")}
       >
         <div className="mb-6 flex items-center gap-2 px-2 py-1">
-          <ShieldCheck className="text-brand-amber" size={22} />
+          <ShieldCheck className="text-accent" size={22} />
           <div>
             <p className="text-sm font-bold leading-tight">{t("app.name")}</p>
             <p className="text-[11px] text-muted">{t("app.tag")}</p>
@@ -112,7 +112,7 @@ export function AppShell() {
           style={{ borderColor: "var(--border)" }}
         >
           <div className="md:hidden flex items-center gap-2">
-            <ShieldCheck className="text-brand-amber" size={20} />
+            <ShieldCheck className="text-accent" size={20} />
             <span className="text-sm font-bold">{t("app.name")}</span>
           </div>
           <div className="hidden md:block" />
