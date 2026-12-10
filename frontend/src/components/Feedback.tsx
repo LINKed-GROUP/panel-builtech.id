@@ -35,11 +35,20 @@ export function SuccessState({ message }: { message: string }) {
 }
 
 export function Badge({ tone, children }: { tone: "ok" | "warn" | "bad" | "info"; children: React.ReactNode }) {
+  // Tones come from CSS vars so each mode keeps its own readable pairing.
   const map = {
-    ok: "bg-emerald-500/15 text-emerald-400",
-    warn: "bg-amber-400/15 text-amber-400",
-    bad: "bg-red-500/15 text-red-400",
-    info: "bg-sky-500/15 text-sky-400",
+    ok: { fg: "var(--tone-emerald)", bg: "color-mix(in srgb, var(--tone-emerald) 16%, transparent)" },
+    warn: { fg: "var(--tone-amber)", bg: "color-mix(in srgb, var(--tone-amber) 18%, transparent)" },
+    bad: { fg: "var(--tone-rose)", bg: "color-mix(in srgb, var(--tone-rose) 16%, transparent)" },
+    info: { fg: "var(--tone-sky)", bg: "color-mix(in srgb, var(--tone-sky) 16%, transparent)" },
   } as const;
-  return <span className={`badge ${map[tone]}`}>{children}</span>;
+  const t = map[tone];
+  return (
+    <span
+      className="badge"
+      style={{ color: t.fg, background: t.bg, border: `1px solid color-mix(in srgb, ${t.fg} 35%, transparent)` }}
+    >
+      {children}
+    </span>
+  );
 }

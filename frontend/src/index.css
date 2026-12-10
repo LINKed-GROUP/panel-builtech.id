@@ -40,6 +40,12 @@
     --sidebar-fg-hover: #e5e7eb;
     --sidebar-fg-active: #ffffff;
     --sidebar-icon-active: #ffdf00;
+
+    /* semantic tones (emerald active / amber pending / rose urgent / sky info) */
+    --tone-emerald: #34d399;
+    --tone-amber: #fbbf24;
+    --tone-rose: #fb7185;
+    --tone-sky: #38bdf8;
   }
 
   html.light {
@@ -48,7 +54,7 @@
     --surface-2: #eff3f7;
     --border: #e1e8ef;
     --fg: #1b3348;
-    --muted: #66788a;
+    --muted: #4d6274;
     --accent: #003867;
     --accent-fg: #ffffff;
     --link: var(--mainblue);
@@ -62,6 +68,11 @@
     --sidebar-fg-hover: #003867;
     --sidebar-fg-active: #003867;
     --sidebar-icon-active: #003867;
+
+    --tone-emerald: #047857;
+    --tone-amber: #b45309;
+    --tone-rose: #be123c;
+    --tone-sky: #0369a1;
   }
 
   * {

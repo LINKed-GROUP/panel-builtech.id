@@ -74,6 +74,7 @@ func main() {
 	// All admin routes require auth + role superadmin/finance/support.
 	admin := app.Group("/api/v1/admin", middleware.JWTAuth(getUserByID, jwtm), middleware.RequireRoles("it_head", "finance", "superadmin", "support"))
 	registerDashboard(admin, database)
+	registerDashboardOverview(admin, database)
 	registerCompanies(admin, database, cfg, pool)
 	registerPackages(admin, database)
 	registerUsers(admin, database)
