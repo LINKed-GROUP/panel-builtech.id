@@ -1,10 +1,7 @@
 import {
   Building2,
   CalendarDays,
-  ClipboardList,
   CreditCard,
-  FileBadge,
-  Globe,
   Languages,
   LayoutDashboard,
   LogOut,
@@ -37,10 +34,8 @@ const NAV: NavItem[] = [
   { to: "/admin/payments", key: "nav.payments", icon: CreditCard },
   { to: "/admin/tickets", key: "nav.tickets", icon: Ticket },
   { to: "/admin/events", key: "nav.events", icon: CalendarDays },
-  { to: "/admin/questionnaires", key: "nav.questionnaires", icon: ClipboardList },
-  { to: "/admin/certificates", key: "nav.certificates", icon: FileBadge },
+  // Hidden for now: Kuisioner, Sertifikat, Website (routes kept, menu removed).
   { to: "/admin/announcements", key: "nav.announcements", icon: Megaphone },
-  { to: "/admin/website", key: "nav.website", icon: Globe },
   { to: "/admin/account", key: "nav.account", icon: UserCog },
 ];
 
