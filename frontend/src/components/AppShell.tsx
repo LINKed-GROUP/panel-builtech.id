@@ -9,6 +9,8 @@ import {
   Megaphone,
   Moon,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShieldCheck,
   Sun,
   Ticket,
@@ -16,6 +18,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -41,6 +44,8 @@ const NAV: NavItem[] = [
   { to: "/admin/account", key: "nav.account", icon: UserCog },
 ];
 
+const COLLAPSE_KEY = "builtech.sidebar";
+
 function initials(name: string | null, username: string) {
   const src = (name ?? username).trim();
   return src
@@ -55,69 +60,104 @@ export function AppShell() {
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
+  // Collapsed keeps the icon rail visible (the reference behaviour).
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
+
+  useEffect(() => {
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+  }, [collapsed]);
 
   async function onLogout() {
     await logout();
     navigate("/login", { replace: true });
   }
 
+  const toggleLabel = collapsed ? t("common.showSidebar") : t("common.hideSidebar");
+
   return (
     <div className="flex min-h-screen">
       <aside
-        className="hidden w-64 shrink-0 flex-col border-r p-4 md:flex"
-        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+        className={`glass-sidebar sticky top-4 mb-4 ml-4 flex h-[calc(100vh-2rem)] shrink-0 flex-col p-4 ${
+          collapsed ? "w-[80px]" : "w-[270px]"
+        }`}
         aria-label={t("nav.section.main")}
       >
-        <div className="mb-6 flex items-center gap-2 px-2 py-1">
-          <ShieldCheck className="text-accent" size={22} />
-          <div>
-            <p className="text-sm font-bold leading-tight">{t("app.name")}</p>
-            <p className="text-[11px] text-muted">{t("app.tag")}</p>
-          </div>
+        <div className={`mb-6 flex items-center gap-2 px-1 py-1 ${collapsed ? "justify-center" : ""}`}>
+          <ShieldCheck className="shrink-0 text-accent" size={22} />
+          {!collapsed && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold leading-tight">{t("app.name")}</p>
+              <p className="truncate text-[11px] text-muted">{t("app.tag")}</p>
+            </div>
+          )}
         </div>
-        <nav className="flex-1 space-y-1">
+
+        <nav className="flex-1 space-y-1.5 overflow-y-auto">
           {NAV.map(({ to, key, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={to === "/admin"}
+              title={collapsed ? t(key) : undefined}
+              aria-label={collapsed ? t(key) : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-pill px-4 py-2 text-sm transition-colors ${
-                  isActive ? "bg-brand-amber font-semibold text-[#1a1a1a]" : "hover:bg-surface-2"
+                `glass-item ${collapsed ? "justify-center !px-0" : ""} ${
+                  isActive ? "glass-item-active" : ""
                 }`
               }
             >
-              <Icon size={16} aria-hidden />
-              {t(key)}
+              <Icon size={18} className="shrink-0" aria-hidden />
+              {!collapsed && <span className="truncate">{t(key)}</span>}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--border)" }}>
-          <div className="mb-3 flex items-center gap-3 px-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-navy text-xs font-bold text-white">
+
+        <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--sidebar-border)" }}>
+          <div className={`mb-3 flex items-center gap-3 px-1 ${collapsed ? "justify-center" : ""}`}>
+            <span
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-navy text-xs font-bold text-white"
+              title={collapsed ? (user?.name ?? user?.username) : undefined}
+            >
               {initials(user?.name ?? null, user?.username ?? "?")}
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{user?.name ?? user?.username}</p>
-              <p className="truncate text-[11px] text-muted">{user?.level ?? "-"}</p>
-            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{user?.name ?? user?.username}</p>
+                <p className="truncate text-[11px] text-muted">{user?.level ?? "-"}</p>
+              </div>
+            )}
           </div>
-          <button className="pill btn-ghost w-full justify-start" onClick={onLogout}>
-            <LogOut size={16} /> {t("common.logout")}
+          <button
+            className={`pill btn-ghost w-full ${collapsed ? "justify-center !px-0" : "justify-start"}`}
+            onClick={onLogout}
+            title={collapsed ? t("common.logout") : undefined}
+            aria-label={t("common.logout")}
+          >
+            <LogOut size={16} /> {!collapsed && t("common.logout")}
           </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="flex items-center justify-between gap-4 border-b px-4 py-3 md:px-8"
+          className="flex items-center justify-between gap-4 px-4 py-3 md:px-8"
           style={{ borderColor: "var(--border)" }}
         >
-          <div className="md:hidden flex items-center gap-2">
-            <ShieldCheck className="text-accent" size={20} />
-            <span className="text-sm font-bold">{t("app.name")}</span>
+          <div className="flex items-center gap-3">
+            <button
+              className="pill btn-ghost !px-3"
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label={toggleLabel}
+              aria-expanded={!collapsed}
+              title={toggleLabel}
+            >
+              {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
+            <div className="flex items-center gap-2 md:hidden">
+              <ShieldCheck className="text-accent" size={20} />
+              <span className="text-sm font-bold">{t("app.name")}</span>
+            </div>
           </div>
-          <div className="hidden md:block" />
           <div className="flex items-center gap-2">
             <button
               className="pill btn-ghost"

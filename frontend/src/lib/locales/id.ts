@@ -33,6 +33,18 @@ export const id: Dict = {
   "monitoring.range.month": "Bulan ini",
   "monitoring.range.year": "Tahun ini",
   "monitoring.range.all": "Semua",
+
+  "monitoring.col.no": "No",
+  "monitoring.col.name": "Nama",
+  "monitoring.col.company": "Perusahaan",
+  "monitoring.col.ip": "IP",
+  "monitoring.col.coordinates": "Koordinat",
+  "monitoring.col.location": "Lokasi",
+  "monitoring.col.time": "Waktu",
+  "monitoring.openMap": "Buka peta",
+
+  "common.hideSidebar": "Sembunyikan sidebar",
+  "common.showSidebar": "Tampilkan sidebar",
   "nav.announcements": "Pengumuman",
   "nav.account": "Akun",
   "nav.section.main": "Operasional",

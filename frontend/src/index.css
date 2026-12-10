@@ -29,6 +29,17 @@
     --accent: #ffdf00;
     --accent-fg: #1a1a1a;
     --link: #8ec5e8;
+
+    /* floating glass sidebar (palette from legacy style.css) */
+    --sidebar-bg: rgba(0, 56, 103, 0.35);
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+    --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+    --sidebar-active-border: rgba(255, 255, 255, 0.15);
+    --sidebar-fg: #9db0c2;
+    --sidebar-fg-hover: #e5e7eb;
+    --sidebar-fg-active: #ffffff;
+    --sidebar-icon-active: #ffdf00;
   }
 
   html.light {
@@ -41,6 +52,16 @@
     --accent: #003867;
     --accent-fg: #ffffff;
     --link: var(--mainblue);
+
+    --sidebar-bg: rgba(255, 255, 255, 0.55);
+    --sidebar-border: rgba(0, 56, 103, 0.12);
+    --sidebar-hover-bg: rgba(16, 113, 165, 0.07);
+    --sidebar-active-bg: rgba(16, 113, 165, 0.12);
+    --sidebar-active-border: rgba(16, 113, 165, 0.25);
+    --sidebar-fg: #32445c;
+    --sidebar-fg-hover: #003867;
+    --sidebar-fg-active: #003867;
+    --sidebar-icon-active: #003867;
   }
 
   * {
@@ -141,6 +162,48 @@
   }
   .table-row:hover {
     background: var(--surface-2);
+  }
+
+  /* ---- Floating glass sidebar (glassmorphic_sidebar.md, 8px blur) ---- */
+  .glass-sidebar {
+    background: var(--sidebar-bg);
+    border: 1px solid var(--sidebar-border);
+    border-radius: 24px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    /* fallback for browsers without backdrop-filter */
+    background-color: var(--surface);
+  }
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    .glass-sidebar {
+      background: var(--sidebar-bg);
+    }
+  }
+  .glass-item {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-radius: 14px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--sidebar-fg);
+    border: 1px solid transparent;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .glass-item:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--sidebar-fg-hover);
+  }
+  .glass-item-active,
+  .glass-item-active:hover {
+    background: var(--sidebar-active-bg);
+    border-color: var(--sidebar-active-border);
+    color: var(--sidebar-fg-active);
+    font-weight: 600;
+  }
+  .glass-item-active svg {
+    color: var(--sidebar-icon-active);
   }
 
   /* ---- Login: matches legacy index.php / style-login.css ----

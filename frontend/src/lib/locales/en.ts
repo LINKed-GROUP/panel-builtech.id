@@ -33,6 +33,18 @@ export const en: Dict = {
   "monitoring.range.month": "This month",
   "monitoring.range.year": "This year",
   "monitoring.range.all": "All time",
+
+  "monitoring.col.no": "No",
+  "monitoring.col.name": "Name",
+  "monitoring.col.company": "Company",
+  "monitoring.col.ip": "IP",
+  "monitoring.col.coordinates": "Coordinates",
+  "monitoring.col.location": "Location",
+  "monitoring.col.time": "Time",
+  "monitoring.openMap": "Open map",
+
+  "common.hideSidebar": "Hide sidebar",
+  "common.showSidebar": "Show sidebar",
   "nav.announcements": "Announcements",
   "nav.account": "Account",
   "nav.section.main": "Operations",
