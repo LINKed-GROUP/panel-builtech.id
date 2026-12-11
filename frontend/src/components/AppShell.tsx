@@ -76,18 +76,20 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`glass-sidebar sticky top-4 mb-4 ml-4 hidden h-[calc(100vh-2rem)] shrink-0 flex-col p-4 md:flex ${
+        className={`glass-sidebar sidebar-rail sticky top-4 mb-4 ml-4 hidden h-[calc(100vh-2rem)] shrink-0 flex-col p-4 md:flex ${
           collapsed ? "w-[80px]" : "w-[270px]"
         }`}
+        data-collapsed={collapsed}
         aria-label={t("nav.section.main")}
       >
         <div className={`mb-6 px-1 py-1 ${collapsed ? "flex justify-center" : ""}`}>
           {/* Expanded: horizontal wordmark. Collapsed: vertical lockup. The source PNGs are
               navy, so dark mode inverts them to white; light mode uses them as-is. */}
           <img
+            key={collapsed ? "vertical" : "horizontal"}
             src={collapsed ? "/img/Veritical-Tr.png" : "/img/Logo.png"}
             alt={t("app.name")}
-            className={`logo-brand w-auto object-contain ${collapsed ? "h-12" : "h-8"}`}
+            className={`logo-brand logo-swap w-auto object-contain ${collapsed ? "h-12" : "h-8"}`}
             width={collapsed ? 40 : 160}
             height={collapsed ? 48 : 32}
           />
@@ -102,13 +104,15 @@ export function AppShell() {
               title={collapsed ? t(key) : undefined}
               aria-label={collapsed ? t(key) : undefined}
               className={({ isActive }) =>
-                `glass-item ${collapsed ? "justify-center !px-0" : ""} ${
+                `glass-item ${collapsed ? "justify-center !gap-0 !px-0" : ""} ${
                   isActive ? "glass-item-active" : ""
                 }`
               }
             >
               <Icon size={18} className="shrink-0" aria-hidden />
-              {!collapsed && <span className="truncate">{t(key)}</span>}
+              <span className="sidebar-label truncate" aria-hidden={collapsed || undefined}>
+                {t(key)}
+              </span>
             </NavLink>
           ))}
         </nav>
@@ -121,12 +125,10 @@ export function AppShell() {
             >
               {initials(user?.name ?? null, user?.username ?? "?")}
             </span>
-            {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{user?.name ?? user?.username}</p>
-                <p className="truncate text-[11px] text-muted">{user?.level ?? "-"}</p>
-              </div>
-            )}
+            <div className="sidebar-label min-w-0" aria-hidden={collapsed || undefined}>
+              <p className="truncate text-sm font-medium">{user?.name ?? user?.username}</p>
+              <p className="truncate text-[11px] text-muted">{user?.level ?? "-"}</p>
+            </div>
           </div>
           <button
             className={`pill btn-ghost w-full ${collapsed ? "justify-center !px-0" : "justify-start"}`}
@@ -134,7 +136,10 @@ export function AppShell() {
             title={collapsed ? t("common.logout") : undefined}
             aria-label={t("common.logout")}
           >
-            <LogOut size={16} /> {!collapsed && t("common.logout")}
+            <LogOut size={16} className="shrink-0" />
+            <span className="sidebar-label truncate" aria-hidden={collapsed || undefined}>
+              {t("common.logout")}
+            </span>
           </button>
         </div>
       </aside>

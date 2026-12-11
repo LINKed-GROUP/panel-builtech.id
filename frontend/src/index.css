@@ -211,6 +211,54 @@
     /* fallback for browsers without backdrop-filter */
     background-color: var(--surface);
   }
+
+  /* Rail collapse/expand: width + padding animate together so the icons stay put
+     instead of sliding. Will-change stays off - the rail is small enough that the
+     browser promotes it on its own, and a permanent layer would blur the glass. */
+  .sidebar-rail {
+    transition:
+      width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 200ms ease;
+    overflow-x: hidden;
+  }
+  /* Collapsed state: tighten the rail gutter so 80px leaves a clean icon column. */
+  .sidebar-rail[data-collapsed="true"] {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+  /* Labels inside the rail: collapsed to zero width + faded, so the icons slide to
+     centre instead of jumping. max-width (not width) because the intrinsic width is
+     auto and width:auto is not animatable. */
+  .sidebar-label {
+    max-width: 12rem;
+    overflow: hidden;
+    opacity: 1;
+    white-space: nowrap;
+    transition:
+      max-width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 140ms ease;
+  }
+  .sidebar-rail[data-collapsed="true"] .sidebar-label {
+    max-width: 0;
+    opacity: 0;
+    transition:
+      max-width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 90ms ease;
+  }
+  /* Fade the swapped lockup in rather than snapping between the two PNGs. */
+  .logo-swap {
+    animation: logo-swap-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes logo-swap-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
     .glass-sidebar {
       background: var(--sidebar-bg);
@@ -225,7 +273,7 @@
     font-size: 0.875rem;
     color: var(--sidebar-fg);
     border: 1px solid transparent;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, gap 220ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .glass-item:hover {
     background: var(--sidebar-hover-bg);
