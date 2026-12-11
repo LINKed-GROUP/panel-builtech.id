@@ -11,7 +11,6 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
-  ShieldCheck,
   Sun,
   Ticket,
   UserCog,
@@ -82,17 +81,19 @@ export function AppShell() {
         }`}
         aria-label={t("nav.section.main")}
       >
-        <div className={`mb-6 flex items-center gap-2 px-1 py-1 ${collapsed ? "justify-center" : ""}`}>
-          <ShieldCheck className="shrink-0 text-accent" size={22} />
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold leading-tight">{t("app.name")}</p>
-              <p className="truncate text-[11px] text-muted">{t("app.tag")}</p>
-            </div>
-          )}
+        <div className={`mb-6 px-1 py-1 ${collapsed ? "flex justify-center" : ""}`}>
+          {/* Expanded: horizontal wordmark. Collapsed: vertical lockup. The source PNGs are
+              navy, so dark mode inverts them to white; light mode uses them as-is. */}
+          <img
+            src={collapsed ? "/img/Veritical-Tr.png" : "/img/Logo.png"}
+            alt={t("app.name")}
+            className={`logo-brand w-auto object-contain ${collapsed ? "h-12" : "h-8"}`}
+            width={collapsed ? 40 : 160}
+            height={collapsed ? 48 : 32}
+          />
         </div>
 
-        <nav className="flex-1 space-y-1.5 overflow-y-auto">
+        <nav className="sidebar-nav flex-1 space-y-1.5 overflow-y-auto">
           {NAV.map(({ to, key, icon: Icon }) => (
             <NavLink
               key={to}
@@ -154,8 +155,7 @@ export function AppShell() {
               {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             </button>
             <div className="flex items-center gap-2 md:hidden">
-              <ShieldCheck className="text-accent" size={20} />
-              <span className="text-sm font-bold">{t("app.name")}</span>
+              <img src="/img/Logo.png" alt={t("app.name")} className="logo-brand h-7 w-auto" width={140} height={28} />
             </div>
           </div>
           <div className="flex items-center gap-2">

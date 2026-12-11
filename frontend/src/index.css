@@ -98,6 +98,23 @@
     color: #1a1a1a;
   }
 
+  /* Brand logo: navy source art. Dark sidebar needs it light, so invert + keep hue.
+     Light theme leaves it untouched. */
+  .logo-brand {
+    transition: filter 180ms ease;
+  }
+  /* Sidebar rail scrolls with the wheel but keeps no visible track; two scrollbars
+     side by side read as noise on an 80px rail. */
+  .sidebar-nav {
+    scrollbar-width: none;
+  }
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+  html.dark .logo-brand {
+    filter: brightness(0) invert(1);
+  }
+
   /* 60fps-friendly focus ring: outline only, no layout shift */
   :focus-visible {
     outline: 2px solid var(--amber);
