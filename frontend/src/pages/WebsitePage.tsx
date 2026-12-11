@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { del, get, post } from "@/lib/api";
 import { EmptyState, ErrorState, Spinner } from "@/components/Feedback";
+import { Modal } from "@/components/Modal";
+import { TableActionButton } from "@/components/TableActionButton";
+import { Trash2 } from "lucide-react";
 
 interface Asset {
   id: number;
@@ -23,6 +26,7 @@ export function WebsitePage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Kind>("banners");
   const [form, setForm] = useState({ title: "", description: "", url: "", file: "" });
+  const [deleteTarget, setDeleteTarget] = useState<Asset | null>(null);
 
   const list = useQuery({ queryKey: ["website", tab], queryFn: () => get<Asset[]>(`/admin/website/${tab}`) });
 
@@ -77,9 +81,7 @@ export function WebsitePage() {
                         <p className="truncate font-medium">{row.title ?? row.description ?? `#${row.id}`}</p>
                         <p className="truncate font-mono text-xs text-muted">{row.file ?? row.url ?? "—"}</p>
                       </div>
-                      <button className="pill btn-ghost !py-1.5" onClick={() => remove.mutate(row.id)}>
-                        Hapus
-                      </button>
+                      <TableActionButton icon={Trash2} tone="danger" label="Hapus" onClick={() => setDeleteTarget(row)} />
                     </li>
                   ))}
                 </ul>
@@ -118,6 +120,30 @@ export function WebsitePage() {
           </button>
         </form>
       </div>
+
+      <Modal
+        open={deleteTarget !== null}
+        title="Hapus konten"
+        onClose={() => setDeleteTarget(null)}
+        footer={
+          <>
+            <button className="pill btn-ghost" onClick={() => setDeleteTarget(null)}>Batal</button>
+            <button
+              className="pill btn-danger"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (!deleteTarget) return;
+                remove.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+              }}
+            >
+              {remove.isPending ? "Menghapus…" : "Hapus"}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm">{deleteTarget?.title ?? deleteTarget?.description ?? `#${deleteTarget?.id}`}</p>
+        {remove.error && <ErrorState message={(remove.error as Error).message} />}
+      </Modal>
     </section>
   );
 }

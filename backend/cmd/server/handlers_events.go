@@ -6,6 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
 
+	"backend/internal/middleware"
 	"backend/internal/models"
 	"backend/internal/response"
 )
@@ -64,9 +65,8 @@ func registerEvents(r fiber.Router, db *sqlx.DB) {
 			return response.ServerError(c, err)
 		}
 		defer tx.Rollback()
-		res, err := tx.Exec(`INSERT INTO event (id_user, title, type_event, type, tgl, certificate, location, desc_certificate, zoom_link, url, file, thumbnail, desc, status, created_at)
-			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'0',NOW())`,
-			body.Title, body.TypeEvent, body.Type, body.Tgl, body.Certificate, body.Location, body.DescCertificate, body.ZoomLink,
+		res, err := tx.Exec("INSERT INTO event (id_user, title, type_event, type, tgl, certificate, location, desc_certificate, zoom_link, url, file, thumbnail, `desc`, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'0',NOW())",
+			middleware.CurrentUser(c).ID, body.Title, body.TypeEvent, body.Type, body.Tgl, body.Certificate, body.Location, body.DescCertificate, body.ZoomLink,
 			"", "", "", body.Desc)
 		if err != nil {
 			return response.ServerError(c, err)
@@ -127,7 +127,7 @@ func registerEvents(r fiber.Router, db *sqlx.DB) {
 			args = append(args, *body.Location)
 		}
 		if body.Desc != nil {
-			sets = append(sets, "desc=?")
+			sets = append(sets, "`desc`=?")
 			args = append(args, *body.Desc)
 		}
 		if body.ZoomLink != nil {

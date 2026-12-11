@@ -6,6 +6,8 @@ import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
 import { Modal } from "@/components/Modal";
+import { TableActionButton, TableActions } from "@/components/TableActionButton";
+import { Pencil } from "lucide-react";
 
 interface PanelUser {
   id: number;
@@ -120,10 +122,10 @@ export function UsersPage() {
                     <td className="px-5 py-3">
                       {u.status === 1 ? <Badge tone="ok">Aktif</Badge> : <Badge tone="warn">Nonaktif</Badge>}
                     </td>
-                    <td className="px-5 py-3 text-right">
-                      <button className="pill btn-ghost !py-1.5" onClick={() => openEdit(u)}>
-                        Ubah
-                      </button>
+                    <td className="px-5 py-3">
+                      <TableActions>
+                        <TableActionButton icon={Pencil} tone="edit" onClick={() => openEdit(u)} label="Ubah" />
+                      </TableActions>
                     </td>
                   </tr>
                 ))}

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { del, get, post } from "@/lib/api";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
+import { TableActionButton } from "@/components/TableActionButton";
+import { Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 
 interface Certificate {
@@ -70,14 +72,14 @@ export function CertificatesPage() {
                     {cert.status === "1" ? <Badge tone="ok">Aktif</Badge> : <Badge tone="warn">Draft</Badge>}
                   </td>
                   <td className="px-5 py-3 text-right">
-                    <button
-                      className="pill btn-ghost !py-1.5"
+                    <TableActionButton
+                      icon={Trash2}
+                      tone="danger"
+                      label="Hapus sertifikat"
                       onClick={() => {
                         if (window.confirm(`Hapus sertifikat "${cert.name}"?`)) remove.mutate(cert.id);
                       }}
-                    >
-                      Hapus
-                    </button>
+                    />
                   </td>
                 </tr>
               ))}

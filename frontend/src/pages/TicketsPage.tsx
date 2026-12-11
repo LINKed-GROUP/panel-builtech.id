@@ -5,6 +5,8 @@ import type { PageMeta } from "@/lib/api";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
 import { Modal } from "@/components/Modal";
 import { Pagination } from "@/components/Pagination";
+import { TableActionButton, TableActions } from "@/components/TableActionButton";
+import { Eye } from "lucide-react";
 
 interface Ticket {
   id: number;
@@ -104,10 +106,10 @@ export function TicketsPage() {
                     <td className="px-5 py-3">
                       <Badge tone={STATUS_TONE[t.status ?? ""] ?? "warn"}>{STATUS_LABEL[t.status ?? ""] ?? t.status}</Badge>
                     </td>
-                    <td className="px-5 py-3 text-right">
-                      <button className="pill btn-ghost !py-1.5" onClick={() => setOpen(t)}>
-                        Buka
-                      </button>
+                    <td className="px-5 py-3">
+                      <TableActions>
+                        <TableActionButton icon={Eye} tone="preview" onClick={() => setOpen(t)} label="Buka tiket" />
+                      </TableActions>
                     </td>
                   </tr>
                 ))}

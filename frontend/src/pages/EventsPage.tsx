@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { del, get, post, put } from "@/lib/api";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
+import { TableActionButton, TableActions } from "@/components/TableActionButton";
+import { Pencil, Upload, Download, Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 
 interface Event {
@@ -93,9 +95,10 @@ export function EventsPage() {
                       <Badge tone={published ? "ok" : "warn"}>{published ? "Terbit" : "Draft"}</Badge>
                     </td>
                     <td className="px-5 py-3">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          className="pill btn-ghost !py-1.5"
+                      <TableActions>
+                        <TableActionButton
+                          icon={Pencil}
+                          tone="edit"
                           onClick={() => {
                             setForm({
                               title: ev.title ?? "",
@@ -108,24 +111,23 @@ export function EventsPage() {
                             });
                             setEditing(ev);
                           }}
-                        >
-                          Ubah
-                        </button>
-                        <button
-                          className={`pill !py-1.5 ${published ? "btn-ghost" : "btn-primary"}`}
+                          label="Ubah"
+                        />
+                        <TableActionButton
+                          icon={published ? Download : Upload}
+                          tone={published ? "warn" : "approve"}
                           onClick={() => publish.mutate({ id: ev.id, status: published ? "0" : "1" })}
-                        >
-                          {published ? "Tarik" : "Terbitkan"}
-                        </button>
-                        <button
-                          className="pill btn-ghost !py-1.5"
+                          label={published ? "Tarik dari publikasi" : "Terbitkan"}
+                        />
+                        <TableActionButton
+                          icon={Trash2}
+                          tone="danger"
+                          label="Hapus event"
                           onClick={() => {
                             if (window.confirm(`Hapus event "${ev.title}"? Tindakan ini tidak bisa dibatalkan.`)) remove.mutate(ev.id);
                           }}
-                        >
-                          Hapus
-                        </button>
-                      </div>
+                        />
+                      </TableActions>
                     </td>
                   </tr>
                 );

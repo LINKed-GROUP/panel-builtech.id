@@ -3,6 +3,8 @@ import { useState } from "react";
 import { get, post, qs } from "@/lib/api";
 import type { PageMeta } from "@/lib/api";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
+import { TableActionButton, TableActions } from "@/components/TableActionButton";
+import { Check, X } from "lucide-react";
 import { Pagination } from "@/components/Pagination";
 import { Modal } from "@/components/Modal";
 
@@ -104,18 +106,14 @@ export function PaymentsPage() {
                       <td className="px-5 py-3 text-muted">{p.date_buy ? new Date(p.date_buy).toLocaleDateString("id-ID") : "—"}</td>
                       <td className="px-5 py-3"><Badge tone={s.tone}>{s.label}</Badge></td>
                       <td className="px-5 py-3">
-                        <div className="flex justify-end gap-2">
+                        <TableActions>
                           {p.status !== "1" && (
-                            <button className="pill btn-primary !py-1.5" onClick={() => setConfirm({ row: p, status: "1" })}>
-                              Verifikasi
-                            </button>
+                            <TableActionButton icon={Check} tone="approve" onClick={() => setConfirm({ row: p, status: "1" })} label="Verifikasi" />
                           )}
                           {p.status !== "-2" && (
-                            <button className="pill btn-ghost !py-1.5" onClick={() => setConfirm({ row: p, status: "-2" })}>
-                              Tolak
-                            </button>
+                            <TableActionButton icon={X} tone="danger" onClick={() => setConfirm({ row: p, status: "-2" })} label="Tolak" />
                           )}
-                        </div>
+                        </TableActions>
                       </td>
                     </tr>
                   );

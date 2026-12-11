@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Eye } from "lucide-react";
+import { Plus, Eye, SquarePen, Power, PowerOff } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { get, post, put, qs } from "@/lib/api";
@@ -9,6 +9,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
 import { Modal } from "@/components/Modal";
+import { TableActionButton, TableActionLink, TableActions } from "@/components/TableActionButton";
 
 interface Company {
   id: number;
@@ -44,6 +45,7 @@ export function CompaniesPage() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Company | null>(null);
   const [edit, setEdit] = useState<Company | null>(null);
+  const [statusTarget, setStatusTarget] = useState<Company | null>(null);
   const [form, setForm] = useState({ company_name: "", domain_name: "", ip_public: "" });
 
   const list = useQuery({
@@ -130,20 +132,16 @@ export function CompaniesPage() {
                       {c.status === 1 ? <Badge tone="ok">{t("common.active")}</Badge> : <Badge tone="bad">{t("common.inactive")}</Badge>}
                     </td>
                     <td className="px-5 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Link to={`/admin/companies/${c.id}/preview`} className="pill btn-ghost !py-1.5">
-                          <Eye size={14} aria-hidden /> {t("preview.action")}
-                        </Link>
-                        <button className="pill btn-ghost !py-1.5" onClick={() => openEdit(c)}>
-                          {t("common.edit")}
-                        </button>
-                        <button
-                          className={`pill !py-1.5 ${c.status === 1 ? "btn-ghost" : "btn-primary"}`}
-                          onClick={() => statusMut.mutate({ id: c.id, status: c.status === 1 ? 0 : 1 })}
-                        >
-                          {c.status === 1 ? t("companies.deactivate") : t("companies.activate")}
-                        </button>
-                      </div>
+                      <TableActions>
+                        <TableActionLink icon={Eye} tone="preview" to={`/admin/companies/${c.id}/preview`} label={t("preview.action")} />
+                        <TableActionButton icon={SquarePen} tone="edit" onClick={() => openEdit(c)} label={t("common.edit")} />
+                        <TableActionButton
+                          icon={c.status === 1 ? PowerOff : Power}
+                          tone={c.status === 1 ? "danger" : "approve"}
+                          onClick={() => setStatusTarget(c)}
+                          label={c.status === 1 ? t("companies.deactivate") : t("companies.activate")}
+                        />
+                      </TableActions>
                     </td>
                   </tr>
                 ))}
@@ -185,6 +183,40 @@ export function CompaniesPage() {
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* Status change confirmation (activate / deactivate) */}
+      <Modal
+        open={statusTarget !== null}
+        title={statusTarget?.status === 1 ? t("companies.deactivate") : t("companies.activate")}
+        onClose={() => setStatusTarget(null)}
+        footer={
+          <>
+            <button className="pill btn-ghost" onClick={() => setStatusTarget(null)}>
+              {t("common.cancel")}
+            </button>
+            <button
+              className={`pill ${statusTarget?.status === 1 ? "btn-danger" : "btn-primary"}`}
+              disabled={statusMut.isPending}
+              onClick={() => {
+                if (!statusTarget) return;
+                statusMut.mutate(
+                  { id: statusTarget.id, status: statusTarget.status === 1 ? 0 : 1 },
+                  { onSuccess: () => setStatusTarget(null) },
+                );
+              }}
+            >
+              {statusMut.isPending ? t("common.saving") : t("common.save")}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm">
+          {statusTarget?.status === 1
+            ? `${statusTarget.company_name} ${t("common.inactive")}?`
+            : `${statusTarget?.company_name ?? ""} ${t("common.active")}?`}
+        </p>
+        {statusMut.error && <ErrorState message={(statusMut.error as Error).message} />}
       </Modal>
 
       {/* Edit modal */}

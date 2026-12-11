@@ -3,6 +3,9 @@ import { useState } from "react";
 import { del, get, post } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Badge, EmptyState, ErrorState, Spinner } from "@/components/Feedback";
+import { Modal } from "@/components/Modal";
+import { TableActionButton } from "@/components/TableActionButton";
+import { Trash2 } from "lucide-react";
 
 interface Announcement {
   id: number;
@@ -17,6 +20,7 @@ export function AnnouncementsPage() {
   const qc = useQueryClient();
   const { t, lang } = useI18n();
   const [form, setForm] = useState({ title: "", type: "public", content: "" });
+  const [deleteTarget, setDeleteTarget] = useState<Announcement | null>(null);
 
   const list = useQuery({ queryKey: ["announcements"], queryFn: () => get<Announcement[]>("/admin/announcements") });
 
@@ -64,9 +68,7 @@ export function AnnouncementsPage() {
                           {a.name ?? "sistem"} · {a.created_at ? new Date(a.created_at).toLocaleString(lang === "id" ? "id-ID" : "en-GB") : ""}
                         </p>
                       </div>
-                      <button className="pill btn-ghost !py-1.5" onClick={() => remove.mutate(a.id)}>
-                        {t("common.delete")}
-                      </button>
+                      <TableActionButton icon={Trash2} tone="danger" onClick={() => setDeleteTarget(a)} label={t("common.delete")} />
                     </li>
                   ))}
                 </ul>
@@ -107,6 +109,32 @@ export function AnnouncementsPage() {
           </button>
         </form>
       </div>
+
+      <Modal
+        open={deleteTarget !== null}
+        title={t("common.delete")}
+        onClose={() => setDeleteTarget(null)}
+        footer={
+          <>
+            <button className="pill btn-ghost" onClick={() => setDeleteTarget(null)}>
+              {t("common.cancel")}
+            </button>
+            <button
+              className="pill btn-danger"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (!deleteTarget) return;
+                remove.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+              }}
+            >
+              {remove.isPending ? t("common.saving") : t("common.delete")}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm">{deleteTarget?.title ?? "—"}</p>
+        {remove.error && <ErrorState message={(remove.error as Error).message} />}
+      </Modal>
     </section>
   );
 }

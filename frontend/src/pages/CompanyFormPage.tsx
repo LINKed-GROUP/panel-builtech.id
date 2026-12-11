@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { get, post } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { ErrorState, Spinner, SuccessState } from "@/components/Feedback";
+import { TableActionButton } from "@/components/TableActionButton";
 
 /*
   Rewrite of the legacy views/pages/add_kaplist.php: one form that provisions a
@@ -228,15 +229,13 @@ export function CompanyFormPage() {
                     />
                   </td>
                   <td className="py-2 text-right">
-                    <button
-                      type="button"
-                      className="pill btn-ghost !py-1.5"
+                    <TableActionButton
+                      icon={Trash2}
+                      tone="danger"
+                      label={t("common.delete")}
                       disabled={rows.length === 1}
                       onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))}
-                      aria-label={t("common.delete")}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    />
                   </td>
                 </tr>
               ))}
